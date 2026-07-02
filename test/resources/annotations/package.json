@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@cap-js/graphql": "*"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "*"
+  },
+  "cds": {
+    "protocols": {
+      "graphql": {
+        "path": "/custom-graphql-path",
+        "graphiql": false
+      }
+    }
+  }
+}
