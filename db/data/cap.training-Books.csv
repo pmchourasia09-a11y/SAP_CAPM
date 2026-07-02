@@ -1,0 +1,6 @@
+ID,title,author,Price,Currency,Stock
+1,sapui5,sap,100,inr,5
+2,sapcapm,sap,200,inr,10
+3,sapbtp,sap,300,inr,15
+4,saprap,sap,400,inr,20
+5,sapabap,sap,500,inr,25
