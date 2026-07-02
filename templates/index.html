@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <title>Priyam — Athletic Command Center</title>
+    <style>
+        :root {
+            --primary: #0c1929; --secondary: #1d4ed8; --accent: #f97316;
+            --accent-glow: #fb923c; --teal: #14b8a6;
+            --bg: #f0f4f8; --card-bg: #ffffff; --text: #1e293b; --border: #e2e8f0;
+        }
+        body { font-family: 'Segoe UI', sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; background-color: var(--bg); color: var(--text); }
+        h1, h2, h3 { color: var(--primary); margin-top: 20px; }
+
+        /* ── Energetic Hero Header ── */
+        .hero {
+            position: relative;
+            background: linear-gradient(135deg, #0c1929 0%, #1e3a5f 40%, #1d4ed8 75%, #0ea5e9 100%);
+            border-radius: 16px;
+            padding: 32px 36px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(29, 78, 216, 0.35);
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 220px; height: 220px;
+            background: radial-gradient(circle, rgba(249,115,22,0.25) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -40px; left: 30%;
+            width: 160px; height: 160px;
+            background: radial-gradient(circle, rgba(20,184,166,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+        .hero-photos {
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .hero-photos img {
+            width: 110px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid rgba(255,255,255,0.9);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .hero-photos img.secondary {
+            width: 80px;
+            height: 80px;
+            align-self: flex-end;
+            border-color: var(--accent);
+            margin-bottom: 4px;
+        }
+        .hero-text { flex: 1; }
+        .hero-eyebrow {
+            display: inline-block;
+            background: rgba(249,115,22,0.9);
+            color: white;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        .hero-name {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            margin: 0 0 8px 0;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+        }
+        .hero-name span {
+            background: linear-gradient(90deg, #fb923c, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-tagline {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.92);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin: 0 0 6px 0;
+        }
+        .hero-sub {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.65);
+            margin: 0;
+        }
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .stat-pill {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .stat-pill strong { color: var(--accent-glow); }
+
+        .grid { display: grid; grid-template-columns: 1.8fr 1.2fr; gap: 20px; }
+        .card { background: var(--card-bg); padding: 20px; border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+        th { background-color: var(--secondary); color: white; text-transform: uppercase; font-size: 11px; }
+        .input-field { width: 90%; padding: 5px; border: 1px solid var(--border); border-radius: 4px; }
+        .btn { background-color: var(--secondary); color: white; padding: 8px 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-ai { background-color: var(--accent); width: 100%; padding: 12px; font-size: 15px; }
+        .report-box { background: #f0fdf4; border-left: 5px solid #16a34a; padding: 15px; border-radius: 4px; white-space: pre-line; font-size: 14px; }
+        .badge { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .diet-detail { font-size: 11px; color: #718096; margin-top: 4px; }
+
+        @media (max-width: 700px) {
+            .hero-inner { flex-direction: column; text-align: center; }
+            .hero-name { font-size: 2rem; }
+            .hero-stats { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENERGETIC HERO HEADER -->
+    <header class="hero">
+        <div class="hero-inner">
+            <div class="hero-photos">
+                <img src="{{ url_for('static', filename='images/priyam-profile.jpg') }}" alt="Priyam — Profile Photo">
+                <img class="secondary" src="{{ url_for('static', filename='images/priyam-photo.jpg') }}" alt="Priyam">
+            </div>
+            <div class="hero-text">
+                <div class="hero-eyebrow">⚡ Mission Control Active</div>
+                <h1 class="hero-name">Hey, <span>Priyam</span>!</h1>
+                <p class="hero-tagline">Train Hard &nbsp;·&nbsp; Eat Clean &nbsp;·&nbsp; Own Every Rep</p>
+                <p class="hero-sub">Your personal Athletic Transformation &amp; Hair System Command Hub — built to keep you locked in, day after day.</p>
+                <div class="hero-stats">
+                    <span class="stat-pill"><strong>1,800</strong> kcal daily target</span>
+                    <span class="stat-pill"><strong>145g</strong> protein locked</span>
+                    <span class="stat-pill"><strong>4L</strong> water non-negotiable</span>
+                    <span class="stat-pill">Baseline: <strong>96 kg</strong> → lean machine</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE TRACKER WITH YOUR BULLET POINTS -->
+    <form action="/update_tracker" method="POST">
+        <div class="card">
+            <h2>1. Rolling Weekly Habit & Biophysical Logger</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 12%;">Calendar Date</th>
+                        <th style="text-align:center;">Diet (1.8k)</th>
+                        <th style="text-align:center;">Protein (145g)</th>
+                        <th style="text-align:center;">Workout (45m)</th>
+                        <th style="text-align:center;">Water (4L)</th>
+                        <th style="text-align:center;">Traya Check</th>
+                        <th style="width: 12%;">Morning Weight (kg)</th>
+                        <th>Biophysical Notes / Feedback</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set tracking_loop = tracker if tracker else [
+                        {'date':'Monday','diet':0,'protein':0,'workout':0,'water':0,'traya':0,'weight':'','notes':''},
+                        {'date':'Tuesday','diet':0,'protein':0,'workout':0,'water':0,'traya':0,'weight':'','notes':''},
+                        {'date':'Wednesday','diet':0,'protein':0,'workout':0,'water':0,'traya':0,'weight':'','notes':''},
+                        {'date':'Thursday','diet':0,'protein':0,'workout':0,'water':0,'traya':0,'weight':'','notes':''},
+                        {'date':'Friday','diet':0,'protein':0,'workout':0,'water':0,'traya':0,'weight':'','notes':''},
+                        {'date':'Saturday','diet':0,'protein':0,'workout':0,'water':0,'traya':0,'weight':'','notes':''},
+                        {'date':'Sunday','diet':0,'protein':0,'workout':0,'water':0,'traya':0,'weight':'','notes':''}
+                    ] %}
+                    
+                    {% for row in tracking_loop %}
+                    <tr>
+                        <td>
+                            <strong>{{ row.date }}</strong>
+                            <input type="hidden" name="date[]" value="{{ row.date }}">
+                        </td>
+                        <td style="text-align:center;"><input type="checkbox" name="diet_{{ row.date }}" {% if row.diet == 1 %}checked{% endif %}></td>
+                        <td style="text-align:center;"><input type="checkbox" name="protein_{{ row.date }}" {% if row.protein == 1 %}checked{% endif %}></td>
+                        <td style="text-align:center;"><input type="checkbox" name="workout_{{ row.date }}" {% if row.workout == 1 %}checked{% endif %}></td>
+                        <td style="text-align:center;"><input type="checkbox" name="water_{{ row.date }}" {% if row.water == 1 %}checked{% endif %}></td>
+                        <td style="text-align:center;"><input type="checkbox" name="traya_{{ row.date }}" {% if row.traya == 1 %}checked{% endif %}></td>
+                        <td><input type="number" step="0.1" name="weight[]" class="input-field" value="{{ row.weight if row.weight else '' }}" placeholder="96.0"></td>
+                        <td><input type="text" name="notes[]" class="input-field" value="{{ row.notes if row.notes else '' }}" placeholder="Energy level, stress..."></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <button type="submit" class="btn">💾 Sync Current System Data Logs</button>
+        </div>
+    </form>
+
+    <div class="grid">
+        <!-- LEFT SIDE: YOUR PRECISE BLUEPRINT SCHEDULES -->
+        <div>
+            <div class="card">
+                <h2>2. Master Blueprint: Restructured Timetable & Diet</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Time</th>
+                            <th style="width: 25%;">Phase</th>
+                            <th>Exact Items & Quantities</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>06:15 AM</strong></td>
+                            <td>Hormonal Ignition</td>
+                            <td>500ml water + 1 tbsp Apple Cider Vinegar + 5 soaked Almonds</td>
+                        </tr>
+                        <tr>
+                            <td><strong>07:30 AM</strong></td>
+                            <td>Meal 1: Breakfast</td>
+                            <td>40g Oats in water + 1 scoop Whey Protein + 3 Whole Eggs + 1 tsp Roasted Black Sesame seeds.<div class="diet-detail">~525 kcal | 42g P | Shields crown hair roots</div></td>
+                        </tr>
+                        <tr>
+                            <td><strong>11:15 AM</strong></td>
+                            <td>Desk Snack</td>
+                            <td>15g Raw Pumpkin Seeds + 1 cup Green Tea<div class="diet-detail">Concentrated Zinc blocks DHT conversion</div></td>
+                        </tr>
+                        <tr>
+                            <td><strong>02:15 PM</strong></td>
+                            <td>Meal 2: Lunch</td>
+                            <td>150g Low-Fat Paneer/Tofu + 1.5 Whole-Wheat Rotis + 1 bowl Spinach/Broccoli with lemon + 1 Cucumber.<div class="diet-detail">~500 kcal | 32g P | Casein counters muscle wastage</div></td>
+                        </tr>
+                        <tr>
+                            <td><strong>05:45 PM</strong></td>
+                            <td>Pre-Workout</td>
+                            <td>1 cup Black Coffee + 1 medium Banana</td>
+                        </tr>
+                        <tr>
+                            <td><strong>06:50 PM</strong></td>
+                            <td>Post-Workout Recovery</td>
+                            <td>1 scoop Premium Whey Protein shaken in cold water<div class="diet-detail">Arrests muscle breakdown immediately</div></td>
+                        </tr>
+                        <tr>
+                            <td><strong>08:30 PM</strong></td>
+                            <td>Meal 3: Dinner</td>
+                            <td>4 Egg Whites scrambled with onions/tomatoes + 1 large bowl Yellow Moong Dal or Chana Salad.<div class="diet-detail">~410 kcal | 36g P | Overnight lipid fat depletion</div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>3. The "Virat Kohli" Athlete Home Workout Plan</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Exercise</th>
+                            <th style="width: 20%;">Target Volume</th>
+                            <th>Form & Focus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>1. Hindu Push-Ups</strong></td><td>4 Circuits × 12-15 Reps</td><td>Targets upper chest, shoulder mobility, and core integration.</td></tr>
+                        <tr><td><strong>2. Bodyweight Pause Squats</strong></td><td>4 Circuits × 20 Reps</td><td>Descend 3s, hold static at bottom 3s, then explode. Spikes testosterone.</td></tr>
+                        <tr><td><strong>3. Diamond Push-Ups</strong></td><td>3 Circuits × 10-12 Reps</td><td>Tricep density and inner chest activation for upper-body symmetry.</td></tr>
+                        <tr><td><strong>4. Walking Lunges</strong></td><td>3 Circuits × 20 Steps</td><td>Glute and quad engagement with balance and hip stability focus.</td></tr>
+                        <tr><td><strong>5. Plank Hold</strong></td><td>3 Circuits × 60 Seconds</td><td>Core rigidity under fatigue; protects lower back during compound work.</td></tr>
+                        <tr><td><strong>6. Burpees (Controlled)</strong></td><td>3 Circuits × 10 Reps</td><td>Full-body conditioning finisher; keep heart rate in aerobic zone.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE: EXPENSES & AI COACH -->
+        <div>
+            <div class="card">
+                <h2>4. Supplement & Gear Expense Tracker</h2>
+                <form action="/add_expense" method="POST">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Cost (₹)</th>
+                                <th>Payment</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="date" name="exp_date" class="input-field" required></td>
+                                <td><input type="text" name="exp_desc" class="input-field" placeholder="Whey Protein 1kg" required></td>
+                                <td>
+                                    <select name="exp_cat" class="input-field">
+                                        <option>Supplements</option>
+                                        <option>Groceries</option>
+                                        <option>Traya / Hair Care</option>
+                                        <option>Gym Gear</option>
+                                        <option>Other</option>
+                                    </select>
+                                </td>
+                                <td><input type="number" step="0.01" name="exp_cost" class="input-field" placeholder="2500" required></td>
+                                <td>
+                                    <select name="exp_mode" class="input-field">
+                                        <option>UPI</option>
+                                        <option>Card</option>
+                                        <option>Cash</option>
+                                    </select>
+                                </td>
+                                <td><button type="submit" class="btn">Add</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </form>
+
+                {% if expenses %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Item</th>
+                            <th>Category</th>
+                            <th>Cost</th>
+                            <th>Mode</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exp in expenses %}
+                        <tr>
+                            <td>{{ exp.date }}</td>
+                            <td>{{ exp.description }}</td>
+                            <td><span class="badge">{{ exp.category }}</span></td>
+                            <td>₹{{ "%.2f"|format(exp.cost) }}</td>
+                            <td>{{ exp.payment_mode }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color:#718096; font-size:13px;">No expenses logged yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>5. AI Performance & Trichology Audit</h2>
+                <form action="/generate_ai_report" method="POST">
+                    <button type="submit" class="btn btn-ai">🤖 Generate Weekly AI Coach Report</button>
+                </form>
+                <p style="font-size:12px; color:#718096; margin-top:8px;">Requires Ollama running locally with the <strong>llama3</strong> model on port 11434.</p>
+
+                {% if report %}
+                <div class="report-box" style="margin-top:15px;">
+                    <strong>Report — Week ending {{ report.week_ending }}</strong>
+                    {{ report.report_text }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
